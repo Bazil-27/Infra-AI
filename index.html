@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfraAI — Muhammad Bazil Khan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #020408;
+            color: #e0e0e0;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated particles canvas */
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+
+        /* Grid overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+
+        /* Scanning line */
+        .scan-line {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+            z-index: 1;
+            animation: scan 4s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        /* Glowing orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(0,255,136,0.12), transparent);
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(99,102,241,0.12), transparent);
+            bottom: -100px; right: -100px;
+            animation-delay: 3s;
+        }
+
+        .orb-3 {
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(0,200,255,0.08), transparent);
+            top: 50%; left: 50%;
+            animation-delay: 5s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background: rgba(2,4,8,0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,255,136,0.1);
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, #00ff88, #6366f1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.3em;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0,255,136,0.4);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0,255,136,0.4); }
+            50% { box-shadow: 0 0 40px rgba(0,255,136,0.8); }
+        }
+
+        .logo-text {
+            font-size: 1.3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00ff88, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 5px;
+            background: rgba(255,255,255,0.03);
+            padding: 5px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .nav-pill {
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.8em;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-pill.active {
+            background: rgba(0,255,136,0.1);
+            color: #00ff88;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-dot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8em;
+            color: #00ff88;
+        }
+
+        .dot {
+            width: 8px; height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 140px 20px 60px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,255,136,0.05);
+            border: 1px solid rgba(0,255,136,0.2);
+            color: #00ff88;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .badge-dot {
+            width: 6px; height: 6px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        .hero h1 {
+            font-size: 4.5em;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: -2px;
+        }
+
+        .hero h1 .line1 {
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+        }
+
+        .hero h1 .line2 {
+            background: linear-gradient(135deg, #00ff88, #6366f1, #00c8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            animation: gradientShift 4s ease-in-out infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hero p {
+            font-size: 1.15em;
+            color: #555;
+            max-width: 550px;
+            margin: 0 auto 50px;
+            line-height: 1.8;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 60px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 20px 40px;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat:last-child { border-right: none; }
+
+        .stat h3 {
+            font-size: 2.2em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00ff88, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .stat p { color: #444; font-size: 0.85em; letter-spacing: 1px; text-transform: uppercase; }
+
+        /* Ticker */
+        .ticker-wrap {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            border-top: 1px solid rgba(0,255,136,0.08);
+            border-bottom: 1px solid rgba(0,255,136,0.08);
+            padding: 12px 0;
+            margin-bottom: 60px;
+            background: rgba(0,255,136,0.02);
+        }
+
+        .ticker {
+            display: flex;
+            gap: 60px;
+            animation: ticker 20s linear infinite;
+            white-space: nowrap;
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #444;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .ticker-item span { color: #00ff88; }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Main card */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 0 20px 80px;
+        }
+
+        .glass-card {
+            background: rgba(255,255,255,0.015);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 28px;
+            padding: 45px;
+            backdrop-filter: blur(30px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-glow {
+            position: absolute;
+            top: -100px; left: -100px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(0,255,136,0.05), transparent);
+            pointer-events: none;
+        }
+
+        .section-label {
+            font-size: 0.7em;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #00ff88;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0,255,136,0.3), transparent);
+        }
+
+        /* Cloud selector */
+        .cloud-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .cloud-btn {
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.02);
+            color: #555;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            font-weight: 600;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cloud-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,136,0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .cloud-btn:hover::before { left: 100%; }
+        .cloud-btn:hover { border-color: rgba(0,255,136,0.3); color: #fff; }
+        .cloud-btn.active { border-color: #00ff88; background: rgba(0,255,136,0.08); color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.1); }
+        .cloud-icon { font-size: 1.8em; display: block; margin-bottom: 8px; }
+
+        /* Textarea */
+        .input-wrap { position: relative; margin-bottom: 20px; }
+
+        textarea {
+            width: 100%;
+            padding: 22px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 18px;
+            color: #e0e0e0;
+            font-size: 1em;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            min-height: 150px;
+            transition: all 0.3s;
+            line-height: 1.7;
+        }
+
+        textarea:focus { outline: none; border-color: rgba(0,255,136,0.4); box-shadow: 0 0 30px rgba(0,255,136,0.05); }
+        textarea::placeholder { color: #333; }
+
+        /* Chips */
+        .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 25px; }
+
+        .chip {
+            padding: 7px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.02);
+            color: #555;
+            font-size: 0.78em;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .chip:hover { border-color: rgba(0,255,136,0.3); color: #00ff88; background: rgba(0,255,136,0.05); }
+
+        /* Generate button */
+        .gen-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #00ff88 0%, #00c866 50%, #6366f1 100%);
+            background-size: 200% 200%;
+            color: #000;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.05em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.4s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            animation: btnGradient 4s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes btnGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .gen-btn:hover { transform: translateY(-3px); box-shadow: 0 25px 50px rgba(0,255,136,0.3); }
+        .gen-btn:disabled { background: #1a1a2e; color: #333; cursor: not-allowed; transform: none; box-shadow: none; animation: none; }
+
+        /* Loading */
+        .loading-wrap { display: none; margin-top: 25px; }
+        .loading-wrap.show { display: block; }
+
+        .loading-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .l-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82em;
+            color: #333;
+            transition: color 0.3s;
+        }
+
+        .l-step.active { color: #00ff88; }
+
+        .l-step-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #333;
+            transition: all 0.3s;
+        }
+
+        .l-step.active .l-step-dot {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        .progress-track {
+            height: 2px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #6366f1);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        /* Results */
+        .results { margin-top: 35px; display: none; }
+        .results.show { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.3);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #444;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .tab.active { background: rgba(0,255,136,0.08); color: #00ff88; border: 1px solid rgba(0,255,136,0.2); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .result-box {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 18px;
+            padding: 28px;
+            position: relative;
+        }
+
+        .result-box pre {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 0.83em;
+            line-height: 1.8;
+            color: #aaa;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 15px; right: 15px;
+            padding: 7px 15px;
+            background: rgba(0,255,136,0.08);
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 8px;
+            color: #00ff88;
+            cursor: pointer;
+            font-size: 0.78em;
+            font-weight: 600;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .copy-btn:hover { background: rgba(0,255,136,0.15); }
+
+        /* Author */
+        .author-bar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 50px;
+        }
+
+        .author-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 60px;
+            padding: 12px 28px;
+            backdrop-filter: blur(20px);
+        }
+
+        .author-avatar {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #00ff88, #6366f1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2em;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0,255,136,0.3);
+        }
+
+        .author-name { font-weight: 700; color: #fff; font-size: 0.95em; }
+        .author-title { color: #00ff88; font-size: 0.78em; letter-spacing: 1px; }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 25px;
+            color: #222;
+            font-size: 0.8em;
+            border-top: 1px solid rgba(255,255,255,0.03);
+            letter-spacing: 1px;
+        }
+
+        footer span { color: #00ff88; }
+    </style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    <div class="grid-overlay"></div>
+    <div class="scan-line"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <nav>
+        <div class="logo-wrap">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">InfraAI</div>
+        </div>
+        <div class="nav-center">
+            <div class="nav-pill active">Builder</div>
+            <div class="nav-pill">Docs</div>
+            <div class="nav-pill">GitHub</div>
+        </div>
+        <div class="nav-right">
+            <div class="status-dot">
+                <div class="dot"></div>
+                GPT-4o Live
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-badge">
+            <div class="badge-dot"></div>
+            AI-Powered Infrastructure Generation
+        </div>
+        <h1>
+            <span class="line1">Build Cloud Infrastructure</span>
+            <span class="line2">with AI in Seconds</span>
+        </h1>
+        <p>Describe your infrastructure in plain English. Get production-ready Terraform code, cost estimates, and security analysis instantly.</p>
+
+        <div class="stats">
+            <div class="stat"><h3>3</h3><p>Cloud Providers</p></div>
+            <div class="stat"><h3>&lt;30s</h3><p>Generation Time</p></div>
+            <div class="stat"><h3>100%</h3><p>Production Ready</p></div>
+            <div class="stat"><h3>GPT-4o</h3><p>AI Engine</p></div>
+        </div>
+    </div>
+
+    <!-- Ticker -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">⚡ AWS Infrastructure <span>READY</span></div>
+            <div class="ticker-item">🔷 Azure Kubernetes <span>GENERATED</span></div>
+            <div class="ticker-item">🟡 GCP Data Pipeline <span>DEPLOYED</span></div>
+            <div class="ticker-item">🔒 Security Analysis <span>COMPLETE</span></div>
+            <div class="ticker-item">💰 Cost Estimated <span>$934/mo</span></div>
+            <div class="ticker-item">🤖 AI Engine <span>ONLINE</span></div>
+            <div class="ticker-item">⚡ AWS Infrastructure <span>READY</span></div>
+            <div class="ticker-item">🔷 Azure Kubernetes <span>GENERATED</span></div>
+            <div class="ticker-item">🟡 GCP Data Pipeline <span>DEPLOYED</span></div>
+            <div class="ticker-item">🔒 Security Analysis <span>COMPLETE</span></div>
+            <div class="ticker-item">💰 Cost Estimated <span>$934/mo</span></div>
+            <div class="ticker-item">🤖 AI Engine <span>ONLINE</span></div>
+        </div>
+    </div>
+
+    <div class="author-bar">
+        <div class="author-card">
+            <div class="author-avatar">B</div>
+            <div>
+                <div class="author-name">Muhammad Bazil Khan</div>
+                <div class="author-title">DEVSECOPS & AI ENGINEER</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="glass-card">
+            <div class="card-glow"></div>
+
+            <div class="section-label">Select Cloud Provider</div>
+            <div class="cloud-selector">
+                <div class="cloud-btn active" onclick="selectCloud('AWS', this)">
+                    <span class="cloud-icon">☁️</span>Amazon AWS
+                </div>
+                <div class="cloud-btn" onclick="selectCloud('Azure', this)">
+                    <span class="cloud-icon">🔷</span>Microsoft Azure
+                </div>
+                <div class="cloud-btn" onclick="selectCloud('GCP', this)">
+                    <span class="cloud-icon">🟡</span>Google Cloud
+                </div>
+            </div>
+
+            <div class="section-label">Describe Your Infrastructure</div>
+            <div class="input-wrap">
+                <textarea id="request" placeholder="Example: Create a highly available web application with load balancer, auto-scaling, PostgreSQL database, Redis cache, and monitoring..."></textarea>
+            </div>
+
+            <div class="chips">
+                <span class="chip" onclick="fillExample(this)">🌐 Web App + DB + LB</span>
+                <span class="chip" onclick="fillExample(this)">🐳 Kubernetes Cluster</span>
+                <span class="chip" onclick="fillExample(this)">🔒 DevSecOps Pipeline</span>
+                <span class="chip" onclick="fillExample(this)">📊 Data Pipeline</span>
+                <span class="chip" onclick="fillExample(this)">🚀 Microservices</span>
+            </div>
+
+            <button class="gen-btn" id="genBtn" onclick="generate()">
+                ⚡ GENERATE INFRASTRUCTURE
+            </button>
+
+            <div class="loading-wrap" id="loadingWrap">
+                <div class="loading-steps">
+                    <div class="l-step active" id="s1"><div class="l-step-dot"></div>Generating Terraform</div>
+                    <div class="l-step" id="s2"><div class="l-step-dot"></div>Estimating Cost</div>
+                    <div class="l-step" id="s3"><div class="l-step-dot"></div>Security Analysis</div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="pFill"></div>
+                </div>
+            </div>
+
+            <div class="results" id="results">
+                <div class="tabs">
+                    <div class="tab active" onclick="showTab('terraform', this)">📄 Terraform Code</div>
+                    <div class="tab" onclick="showTab('cost', this)">💰 Cost Estimate</div>
+                    <div class="tab" onclick="showTab('security', this)">🔒 Security</div>
+                </div>
+                <div id="terraform" class="tab-content active">
+                    <div class="result-box">
+                        <button class="copy-btn" onclick="copyCode()">COPY</button>
+                        <pre id="tfCode"></pre>
+                    </div>
+                </div>
+                <div id="cost" class="tab-content">
+                    <div class="result-box"><pre id="costCode"></pre></div>
+                </div>
+                <div id="security" class="tab-content">
+                    <div class="result-box"><pre id="secCode"></pre></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Developed by <span>Muhammad Bazil Khan</span> — DevSecOps & AI Engineer &nbsp;|&nbsp; Powered by <span>GPT-4o</span>
+    </footer>
+
+    <script>
+        // Particles
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        for (let i = 0; i < 80; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                size: Math.random() * 1.5 + 0.5,
+                opacity: Math.random() * 0.4 + 0.1
+            });
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 255, 136, ${p.opacity})`;
+                ctx.fill();
+            });
+
+            // Connect nearby particles
+            particles.forEach((p1, i) => {
+                particles.slice(i+1).forEach(p2 => {
+                    const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(0, 255, 136, ${0.05 * (1 - dist/120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // App logic
+        let selectedCloud = 'AWS';
+
+        function selectCloud(cloud, el) {
+            selectedCloud = cloud;
+            document.querySelectorAll('.cloud-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function fillExample(el) {
+            const map = {
+                '🌐 Web App + DB + LB': 'Create a highly available web application with load balancer, auto-scaling group, PostgreSQL database with read replicas, and Redis cache',
+                '🐳 Kubernetes Cluster': 'Create a production Kubernetes cluster with auto-scaling, private container registry, ingress controller, and monitoring with Prometheus and Grafana',
+                '🔒 DevSecOps Pipeline': 'Create a DevSecOps pipeline with Jenkins, SonarQube, container registry, Kubernetes cluster, and monitoring stack',
+                '📊 Data Pipeline': 'Create a data pipeline with S3 data lake, Glue ETL, Redshift warehouse, and QuickSight for visualization',
+                '🚀 Microservices': 'Create a microservices architecture with API gateway, service mesh, Redis cache, MongoDB, and auto-scaling'
+            };
+            document.getElementById('request').value = map[el.textContent.trim()] || '';
+        }
+
+        async function generate() {
+            const request = document.getElementById('request').value;
+            if (!request.trim()) { alert('Please describe your infrastructure!'); return; }
+
+            const btn = document.getElementById('genBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ GENERATING...';
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('loadingWrap').classList.add('show');
+
+            let progress = 0;
+            const fill = document.getElementById('pFill');
+            const interval = setInterval(() => {
+                progress = Math.min(progress + 1.5, 90);
+                fill.style.width = progress + '%';
+                if (progress > 33) document.getElementById('s2').classList.add('active');
+                if (progress > 66) document.getElementById('s3').classList.add('active');
+            }, 300);
+
+            try {
+                const res = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cloud: selectedCloud, request })
+                });
+                const data = await res.json();
+                clearInterval(interval);
+                fill.style.width = '100%';
+                setTimeout(() => {
+                    document.getElementById('tfCode').textContent = data.terraform;
+                    document.getElementById('costCode').textContent = data.cost;
+                    document.getElementById('secCode').textContent = data.security;
+                    document.getElementById('results').classList.add('show');
+                    document.getElementById('loadingWrap').classList.remove('show');
+                    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                }, 500);
+            } catch (e) {
+                clearInterval(interval);
+                alert('Error: ' + e.message);
+            }
+
+            btn.disabled = false;
+            btn.textContent = '⚡ GENERATE INFRASTRUCTURE';
+            fill.style.width = '0%';
+            ['s1','s2','s3'].forEach((s,i) => document.getElementById(s).classList.toggle('active', i===0));
+        }
+
+        function showTab(tab, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function copyCode() {
+            navigator.clipboard.writeText(document.getElementById('tfCode').textContent);
+            alert('Copied!');
+        }
+    </script>
+</body>
+</html>
