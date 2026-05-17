@@ -1,3 +1,12 @@
+---
+title: InfraAI
+emoji: ⚡
+colorFrom: green
+colorTo: blue
+sdk: docker
+pinned: false
+---
+
 # ⚡ InfraAI — AI-Powered Infrastructure Builder
 
 > Describe your infrastructure in plain English. Get production-ready Terraform code, cost estimates, and security analysis in seconds.
