@@ -28,22 +28,11 @@ This tool just needs plain English.
 
 ---
 
-## 📸 Screenshots
+## 🌐 Live Demo
 
-### Homepage
-![Homepage](screenshots/homepage.png)
-
-### Cloud Provider Selection
-![Cloud Selection](screenshots/cloud_selection.png)
-
-### Terraform Code Generated
-![Terraform](screenshots/terraform.png)
-
-### Cost Estimation
-![Cost](screenshots/cost.png)
-
-### Security Analysis
-![Security](screenshots/security.png)
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-HuggingFace-yellow?style=for-the-badge)](https://huggingface.co/spaces/Bazil-27/Infra-AI)
+[![GitHub](https://img.shields.io/badge/GitHub-Infra--AI-green?style=for-the-badge&logo=github)](https://github.com/Bazil-27/Infra-AI)
+[![GPT-4o](https://img.shields.io/badge/AI-GPT--4o-blue?style=for-the-badge)](https://github.com/marketplace/models)
 
 ---
 
