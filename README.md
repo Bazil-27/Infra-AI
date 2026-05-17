@@ -1,8 +1,76 @@
+# ⚡ InfraAI — AI-Powered Infrastructure Builder
+
+> Describe your infrastructure in plain English. Get production-ready Terraform code, cost estimates, and security analysis in seconds.
+
+🌐 **Live Demo:** https://huggingface.co/spaces/Bazil-27/Infra-AI
+
 ---
-title: Infra AI
-emoji: ⚡
-colorFrom: green
-colorTo: blue
-sdk: docker
-pinned: false
+
+## 🚀 What It Does
+
+Most DevOps tools require you to know Terraform syntax.
+This tool just needs plain English.
+
+- ☁️ **Multi-Cloud** — AWS, Azure, and GCP
+- 📄 **Terraform Code** — Production-ready in under 30 seconds
+- 💰 **Cost Estimation** — Monthly cost before you deploy anything
+- 🔒 **Security Analysis** — CRITICAL, HIGH, MEDIUM issues detected automatically
+- 🎨 **Futuristic UI** — Animated particles, dark theme, real-time progress
+
 ---
+
+## 📸 Screenshots
+
+### Homepage
+![Homepage](screenshots/homepage.png)
+
+### Cloud Provider Selection
+![Cloud Selection](screenshots/cloud_selection.png)
+
+### Terraform Code Generated
+![Terraform](screenshots/terraform.png)
+
+### Cost Estimation
+![Cost](screenshots/cost.png)
+
+### Security Analysis
+![Security](screenshots/security.png)
+
+---
+
+## 🛠️ Tech Stack
+
+| Tool | Purpose |
+|------|---------|
+| Python 3.9 | Backend |
+| FastAPI | Web Server |
+| GPT-4o | AI Engine |
+| GitHub Models | Free AI API |
+| HuggingFace Spaces | Deployment |
+| HTML/CSS/JS | Frontend |
+
+---
+
+## ⚡ Quick Start
+
+```bash
+git clone https://github.com/Bazil-27/Infra-AI.git
+cd Infra-AI
+pip install -r requirements.txt
+echo "GITHUB_TOKEN=your_token_here" > .env
+python main.py
+```
+
+---
+
+## 👨‍💻 Author
+
+**Muhammad Bazil Khan**
+DevSecOps & AI Engineer
+
+[![GitHub](https://img.shields.io/badge/GitHub-Bazil--27-green?style=flat&logo=github)](https://github.com/Bazil-27)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=flat)](https://huggingface.co/spaces/Bazil-27/Infra-AI)
+
+---
+
+> *"Infrastructure should be described, not written."*
